@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hiroshift｜印刷現場のための業務AI導入支援</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+<meta property="og:title" content="Hiroshift｜印刷現場のための業務AI導入支援" />
+<meta property="og:description" content="印刷業界の現場経験 × AI実装力。発注書AI・見積検索AI・現場ワークショップで、属人化した業務を仕組み化します。" />
+<meta property="og:url" content="https://hiroshift.com/" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<style>
+:root{
+    --bg:#FFFFFF;
+    --surface:#F7F7F8;
+    --ink:#0A0A0F;
+    --ink-2:#1A1A24;
+    --muted:#71717A;
+    --line:rgba(10,10,15,0.06);
+    --line-2:rgba(10,10,15,0.1);
+    --accent-1:#635BFF;       /* Stripe purple */
+    --accent-2:#00D4FF;       /* electric blue */
+    --accent-3:#FF80B5;       /* soft pink */
+}
+*{ -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+html{ scroll-behavior:smooth; }
+body{
+    font-family:'Inter','Noto Sans JP',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    overflow-x:hidden;
+}
+.font-jp{ font-family:'Noto Sans JP',sans-serif; }
+.font-display{ font-family:'Inter','Noto Sans JP',sans-serif; letter-spacing:-0.045em; }
+
+/* ========== グラデーションテキスト（Stripe風） ========== */
+.grad-text{
+    background:linear-gradient(120deg,#635BFF 0%,#00D4FF 50%,#FF80B5 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    background-size:180% 180%;
+    animation:gradShift 12s ease-in-out infinite;
+}
+@keyframes gradShift{
+    0%,100%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+}
+
+/* ========== Stripe風ボタン ========== */
+.btn-primary{
+    position:relative;
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--ink);
+    color:#fff;
+    padding:14px 22px;
+    border-radius:999px;
+    font-weight:600; font-size:15px;
+    transition:all .25s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 1px 0 rgba(255,255,255,0.1) inset, 0 4px 12px rgba(10,10,15,0.12);
+}
+.btn-primary:hover{
+    transform:translateY(-1px);
+    background:#000;
+    box-shadow:0 1px 0 rgba(255,255,255,0.1) inset, 0 12px 24px -6px rgba(10,10,15,0.25);
+}
+.btn-primary svg{ transition:transform .25s ease; }
+.btn-primary:hover svg{ transform:translateX(3px); }
+
+.btn-ghost{
+    display:inline-flex; align-items:center; gap:6px;
+    color:var(--ink); padding:14px 22px;
+    border-radius:999px;
+    font-weight:600; font-size:15px;
+    transition:all .25s ease;
+}
+.btn-ghost:hover{ background:var(--surface); }
+.btn-ghost svg{ transition:transform .25s ease; }
+.btn-ghost:hover svg{ transform:translateX(3px); }
+
+/* ========== チップ ========== */
+.chip{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:5px 12px; border-radius:999px;
+    font-size:12px; font-weight:500; letter-spacing:.02em;
+    background:var(--surface);
+    border:1px solid var(--line-2);
+    color:var(--ink-2);
+}
+.chip-grad{
+    background:linear-gradient(135deg,rgba(99,91,255,0.08),rgba(0,212,255,0.08));
+    border:1px solid rgba(99,91,255,0.18);
+    color:#4F46E5;
+}
+.chip-live{
+    background:rgba(16,185,129,0.08);
+    border:1px solid rgba(16,185,129,0.2);
+    color:#059669;
+}
+.chip-paused{
+    background:rgba(113,113,122,0.08);
+    border:1px solid rgba(113,113,122,0.2);
+    color:#52525B;
+}
+.chip-dot{
+    width:5px; height:5px; border-radius:999px; background:currentColor;
+}
+
+/* ========== セクションタイトル ========== */
+.eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:13px; font-weight:600; letter-spacing:.06em;
+    color:var(--accent-1);
+}
+
+/* ========== カード ========== */
+.card{
+    background:#fff;
+    border-radius:20px;
+    border:1px solid var(--line);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .25s;
+    overflow:hidden;
+    position:relative;
+}
+.card:hover{
+    transform:translateY(-4px);
+    border-color:var(--line-2);
+    box-shadow:0 20px 40px -16px rgba(15,15,30,0.12);
+}
+.card-link::after{
+    content:'';
+    position:absolute; top:14px; right:14px;
+    width:36px; height:36px; border-radius:999px;
+    background:#0A0A0F url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17L17 7'/%3E%3Cpath d='M7 7h10v10'/%3E%3C/svg%3E") center/14px no-repeat;
+    opacity:0; transform:translate(6px,-6px);
+    transition:all .3s cubic-bezier(.2,.8,.2,1);
+    z-index:5;
+}
+.card-link:hover::after{ opacity:1; transform:translate(0,0); }
+
+/* ========== スクロールアニメ ========== */
+.reveal{ opacity:0; transform:translateY(24px); transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1); }
+.reveal.visible{ opacity:1; transform:translateY(0); }
+
+/* ========== ナビ ========== */
+header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    transition:all .3s ease;
+    background:rgba(255,255,255,0);
+}
+header.scrolled{
+    background:rgba(255,255,255,0.85);
+    backdrop-filter:blur(20px) saturate(1.4);
+    border-bottom:1px solid var(--line);
+}
+.nav-link{ position:relative; color:var(--ink-2); font-size:14px; font-weight:500; transition:color .2s; }
+.nav-link:hover{ color:var(--ink); }
+
+/* ========== ヒーロー：プロダクトモックアップ ========== */
+.product-mock{
+    background:linear-gradient(180deg,#0E0E18 0%,#1A1827 100%);
+    border-radius:20px;
+    box-shadow:
+        0 60px 120px -30px rgba(99,91,255,0.35),
+        0 30px 60px -20px rgba(15,15,30,0.4),
+        0 0 0 1px rgba(255,255,255,0.04) inset;
+    overflow:hidden;
+    position:relative;
+}
+.product-mock::before{
+    content:'';
+    position:absolute; inset:-1px;
+    border-radius:20px;
+    background:linear-gradient(135deg,rgba(99,91,255,0.4),rgba(0,212,255,0.2),transparent);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+    padding:1px;
+    pointer-events:none;
+}
+
+/* グロー（プロダクトの背後） */
+.hero-glow{
+    position:absolute; inset:auto 0 0 0;
+    height:60%;
+    background:
+        radial-gradient(ellipse 70% 60% at 50% 100%, rgba(99,91,255,0.18), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 30% 80%, rgba(0,212,255,0.12), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 70% 80%, rgba(255,128,181,0.12), transparent 70%);
+    pointer-events:none;
+    z-index:0;
+}
+
+/* ========== メトリクスカード（Heroにオーバーレイ） ========== */
+.metric-card{
+    background:rgba(255,255,255,0.95);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.6);
+    border-radius:14px;
+    padding:14px 18px;
+    box-shadow:0 24px 60px -20px rgba(15,15,30,0.18),0 4px 12px rgba(15,15,30,0.06);
+    animation:floatY 6s ease-in-out infinite;
+}
+@keyframes floatY{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-8px); }
+}
+
+/* ========== Stat ========== */
+.stat-num{ font-weight:900; letter-spacing:-0.04em; line-height:0.92; font-family:'Inter',sans-serif; }
+
+/* ========== フィルター ========== */
+.filter-btn{
+    background:transparent; color:var(--ink-2);
+    padding:8px 16px; border-radius:999px;
+    font-size:13px; font-weight:500;
+    border:1px solid var(--line-2);
+    transition:all .2s;
+}
+.filter-btn:hover{ border-color:var(--ink); }
+.filter-btn.active{
+    background:var(--ink);
+    color:#fff;
+    border-color:var(--ink);
+}
+
+.portfolio-card{ transition:opacity .3s; }
+.portfolio-card.is-hidden{ display:none; }
+
+/* ========== タイムライン ========== */
+.timeline-line{
+    position:absolute; top:24px; left:0; right:0; height:1px;
+    background:linear-gradient(to right,transparent,var(--line-2) 10%,var(--line-2) 90%,transparent);
+}
+.tl-num{
+    width:48px; height:48px; border-radius:14px;
+    background:#fff; border:1px solid var(--line-2);
+    box-shadow:0 8px 20px -10px rgba(15,15,30,0.1);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:15px;
+}
+.tl-num.last{
+    background:linear-gradient(135deg,#635BFF,#00D4FF);
+    color:#fff; border:none;
+    box-shadow:0 16px 30px -8px rgba(99,91,255,0.5);
+}
+
+/* ========== フォーム ========== */
+.field-input{
+    width:100%; padding:14px 0;
+    background:transparent;
+    border:none; border-bottom:1px solid var(--line-2);
+    color:var(--ink); font-size:16px;
+    transition:border-color .25s;
+}
+.field-input:focus{ outline:none; border-bottom-color:var(--ink); }
+.field-label{ font-size:12px; font-weight:600; letter-spacing:.04em; color:var(--muted); }
+
+/* ========== ダークフォーム（Contactセクション用） ========== */
+.dark-input{
+    width:100%; padding:14px 0;
+    background:transparent;
+    border:none; border-bottom:1px solid rgba(255,255,255,0.15);
+    color:#fff; font-size:16px;
+    transition:border-color .25s;
+}
+.dark-input::placeholder{ color:rgba(255,255,255,0.3); }
+.dark-input:focus{ outline:none; border-bottom-color:#A5A0FF; }
+.dark-textarea{
+    width:100%; padding:14px 16px;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:14px;
+    color:#fff; font-size:16px;
+    resize:none;
+    transition:border-color .25s, background .25s;
+    font-family:'Inter','Noto Sans JP',sans-serif;
+}
+.dark-textarea::placeholder{ color:rgba(255,255,255,0.3); }
+.dark-textarea:focus{ outline:none; border-color:#A5A0FF; background:rgba(255,255,255,0.05); }
+
+/* ========== Contact用CTAボタン（白×黒反転＋光） ========== */
+.btn-contact{
+    background:linear-gradient(135deg,#fff 0%,#F4F4F8 100%);
+    color:#0A0A0F;
+    padding:16px 28px;
+    border-radius:999px;
+    font-weight:700; font-size:15px;
+    transition:all .25s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 12px 30px -8px rgba(99,91,255,0.5),0 4px 12px rgba(0,0,0,0.3);
+    position:relative;
+    overflow:hidden;
+}
+.btn-contact:hover{
+    transform:translateY(-2px);
+    box-shadow:0 20px 40px -8px rgba(99,91,255,0.7),0 8px 20px rgba(0,0,0,0.4);
+}
+.btn-contact::before{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(120deg,transparent 30%,rgba(99,91,255,0.18) 50%,transparent 70%);
+    transform:translateX(-100%); transition:transform .6s ease;
+}
+.btn-contact:hover::before{ transform:translateX(100%); }
+.btn-contact svg{ transition:transform .25s; }
+.btn-contact:hover svg{ transform:translateX(3px); }
+
+/* ========== Aurora（ヒーロー上部のグラデフレア） ========== */
+.aurora{
+    position:absolute; inset:-20% 0 auto 0; height:80%;
+    background:
+        radial-gradient(ellipse 60% 40% at 75% 0%, rgba(99,91,255,0.22), transparent 60%),
+        radial-gradient(ellipse 50% 35% at 30% 5%, rgba(0,212,255,0.12), transparent 60%);
+    filter:blur(20px);
+    pointer-events:none; z-index:-1;
+}
+
+/* メディアクエリ */
+@media (max-width:768px){
+    .h-display{ font-size:48px !important; line-height:1.05 !important; }
+}
+
+/* ========== 文字単位フェードイン ========== */
+.line-up{ display:block; opacity:0; transform:translateY(28px); animation:lineUp .9s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes lineUp{ to{ opacity:1; transform:translateY(0); } }
+.line-up:nth-child(1){ animation-delay:.1s; }
+.line-up:nth-child(2){ animation-delay:.25s; }
+.line-up:nth-child(3){ animation-delay:.4s; }
+
+/* ========== プログレスバー（JS制御で 0→100% → ✓完了 → リセット） ========== */
+.progress-bar-dynamic{
+    height:3px;
+    width:0%;
+    background:linear-gradient(90deg,#FF80B5,#FF6B5C);
+    border-radius:999px;
+    transition:width 3s cubic-bezier(.4,.0,.2,1);
+    box-shadow:0 0 12px rgba(255,128,181,0.6);
+}
+.progress-bar-dynamic.complete{
+    background:linear-gradient(90deg,#10B981,#059669);
+    box-shadow:0 0 12px rgba(16,185,129,0.6);
+}
+@keyframes checkPop{
+    0%{ transform:scale(0.6); opacity:0; }
+    60%{ transform:scale(1.2); opacity:1; }
+    100%{ transform:scale(1); opacity:1; }
+}
+.status-pop{ animation:checkPop .4s cubic-bezier(.34,1.56,.64,1); }
+
+/* ========== Pulse Ring（プロダクトモックの「LIVE」風アクセント） ========== */
+@keyframes pulseRing{
+    0%{ transform:scale(0.8); opacity:1; }
+    100%{ transform:scale(2.4); opacity:0; }
+}
+.pulse-ring{ position:absolute; inset:0; border-radius:999px; background:#10B981; animation:pulseRing 2.4s cubic-bezier(0,.5,.5,1) infinite; }
+
+/* ========== シマーストライプ（処理中の感じ） ========== */
+@keyframes shimmer{
+    0%{ background-position:-200% 0; }
+    100%{ background-position:200% 0; }
+}
+.shimmer{
+    background:linear-gradient(90deg,transparent 0%,rgba(255,128,181,0.3) 50%,transparent 100%);
+    background-size:200% 100%;
+    animation:shimmer 2s linear infinite;
+}
+
+/* ========== Tickerドット（接続中ノード） ========== */
+@keyframes nodePulse{
+    0%,100%{ opacity:.3; transform:scale(1); }
+    50%{ opacity:1; transform:scale(1.4); }
+}
+.node-dot{ animation:nodePulse 2s ease-in-out infinite; }
+.node-dot:nth-child(2){ animation-delay:.3s; }
+.node-dot:nth-child(3){ animation-delay:.6s; }
+
+/* ========== Hero浮遊オーブ（控えめに） ========== */
+.hero-orb{
+    position:absolute; border-radius:999px;
+    pointer-events:none;
+    filter:blur(40px);
+    opacity:0.7;
+    animation:orbFloat 12s ease-in-out infinite alternate;
+}
+@keyframes orbFloat{
+    0%{ transform:translate(0,0) scale(1); }
+    100%{ transform:translate(30px,-20px) scale(1.15); }
+}
+
+/* ========== ホバー時の光 ========== */
+.btn-primary{ overflow:hidden; }
+.btn-primary::before{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,0.18) 50%,transparent 70%);
+    transform:translateX(-100%);
+    transition:transform .6s ease;
+}
+.btn-primary:hover::before{ transform:translateX(100%); }
+</style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<header id="site-header">
+    <div class="container mx-auto px-6 lg:px-10 py-4 flex justify-between items-center">
+        <a href="#hero" class="flex items-center gap-1.5 font-display text-xl font-extrabold">
+            <span>Hiroshift</span>
+            <span class="grad-text text-2xl leading-none">≈</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-7">
+            <a href="#about" class="nav-link">About</a>
+            <a href="#services" class="nav-link">Services</a>
+            <a href="#portfolio" class="nav-link">Cases</a>
+            <a href="#blog" class="nav-link">Blog</a>
+            <a href="#contact" class="btn-primary !py-2.5 !px-5 !text-sm">無料相談 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+        </nav>
+        <button id="mobile-menu-button" class="md:hidden p-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </button>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-black/5">
+        <a href="#about" class="block py-3 px-6 text-sm">About</a>
+        <a href="#services" class="block py-3 px-6 text-sm">Services</a>
+        <a href="#portfolio" class="block py-3 px-6 text-sm">Cases</a>
+        <a href="#blog" class="block py-3 px-6 text-sm">Blog</a>
+        <a href="#contact" class="block py-3.5 px-6 text-sm text-center bg-black text-white font-semibold">無料相談</a>
+    </div>
+</header>
+
+<main>
+
+<!-- ========== HERO（左：コピー / 右：プロダクトモックアップ） ========== -->
+<section id="hero" class="relative pt-28 lg:pt-36 pb-24 lg:pb-32 overflow-hidden">
+    <div class="aurora"></div>
+
+    <div class="container mx-auto px-6 lg:px-10">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <!-- 左：コピー -->
+            <div class="lg:col-span-7 reveal">
+                <span class="chip chip-grad mb-6">
+                    <span class="chip-dot" style="color:#635BFF;"></span>
+                    Printing × AI × Field Experience
+                </span>
+                <h1 class="font-display font-black tracking-tight leading-[0.95] h-display" style="font-size:clamp(48px,7.2vw,112px);">
+                    <span class="line-up">印刷現場を、</span>
+                    <span class="line-up"><span class="grad-text">現場の人間が</span></span>
+                    <span class="line-up">AIで変える。</span>
+                </h1>
+                <p class="font-jp mt-8 text-base lg:text-lg text-zinc-600 max-w-xl leading-relaxed">
+                    印刷業界での実務経験と、AIで業務を仕組み化する開発力。<br>
+                    その2つを掛け合わせて、属人化した現場業務を「誰でも回せる仕組み」に変えていきます。
+                </p>
+                <div class="mt-10 flex flex-wrap gap-3">
+                    <a href="#contact" class="btn-primary">
+                        30分の無料相談
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                    <a href="#services" class="btn-ghost">
+                        できることを見る
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                </div>
+                <div class="mt-12 flex items-center gap-6 text-sm text-zinc-500 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="font-jp">社内本格運用中</span>
+                    </div>
+                    <div class="font-jp">月551件処理</div>
+                    <div class="font-jp">月36時間削減</div>
+                </div>
+            </div>
+
+            <!-- 右：プロダクトモックアップ -->
+            <div class="lg:col-span-5 reveal" style="transition-delay:150ms;">
+                <div class="relative">
+                    <div class="hero-glow"></div>
+
+                    <div class="product-mock relative z-10">
+                    <!-- ウィンドウバー -->
+                    <div class="flex items-center gap-1.5 px-5 py-3.5 border-b border-white/5">
+                        <span class="w-3 h-3 rounded-full" style="background:#FF5F57;"></span>
+                        <span class="w-3 h-3 rounded-full" style="background:#FEBC2E;"></span>
+                        <span class="w-3 h-3 rounded-full" style="background:#28C840;"></span>
+                        <span class="ml-4 text-[12px] text-white/40 font-mono tracking-wide">app.hiroshift.com / dashboard</span>
+                    </div>
+
+                    <!-- ダッシュボードボディ -->
+                    <div class="p-5 lg:p-7">
+                        <div class="flex items-start justify-between mb-6 flex-wrap gap-3">
+                            <div>
+                                <p class="text-[10px] tracking-[0.2em] text-white/40 font-bold">DASHBOARD</p>
+                                <h3 class="font-display font-bold text-white text-lg lg:text-xl mt-1 font-jp">発注書AI 取込状況</h3>
+                            </div>
+                            <span class="chip" style="background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.3); color:#34D399; font-size:10px;">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                                LIVE
+                            </span>
+                        </div>
+
+                        <!-- メトリクス2カラム -->
+                        <div class="grid grid-cols-2 gap-2.5 mb-5">
+                            <div class="rounded-xl p-4" style="background:linear-gradient(135deg,rgba(99,91,255,0.16) 0%,rgba(99,91,255,0.04) 100%); border:1px solid rgba(99,91,255,0.25);">
+                                <p class="text-[9px] tracking-widest text-white/50 font-bold">削減</p>
+                                <p class="stat-num text-white text-3xl mt-1.5">−50<span class="text-lg">%</span></p>
+                                <p class="text-white/40 text-[10px] mt-1.5 font-jp">8分→4分/件</p>
+                            </div>
+                            <div class="rounded-xl p-4" style="background:linear-gradient(135deg,rgba(0,212,255,0.16) 0%,rgba(0,212,255,0.04) 100%); border:1px solid rgba(0,212,255,0.25);">
+                                <p class="text-[9px] tracking-widest text-white/50 font-bold">月間処理</p>
+                                <p class="stat-num text-white text-3xl mt-1.5">551<span class="text-lg">件</span></p>
+                                <p class="text-white/40 text-[10px] mt-1.5 font-jp">3月実績</p>
+                            </div>
+                        </div>
+
+                        <!-- 取込ファイル（2件のみ） -->
+                        <div>
+                            <p class="text-[10px] tracking-widest text-white/40 font-bold mb-2.5">RECENT IMPORTS</p>
+                            <div class="space-y-2">
+                                <div class="rounded-lg p-3 flex items-center justify-between" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <div class="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#635BFF,#8B85FF);">
+                                            <span class="text-white text-[9px] font-bold">PDF</span>
+                                        </div>
+                                        <p class="text-white text-xs font-mono truncate">order_2026-04-29-001.pdf</p>
+                                    </div>
+                                    <span class="text-[10px] text-emerald-400 font-bold whitespace-nowrap ml-2">✓ 完了</span>
+                                </div>
+                                <div id="hero-progress-item" class="rounded-lg p-3" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <div class="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#FF80B5,#FF6B5C);">
+                                                <span class="text-white text-[9px] font-bold">PDF</span>
+                                            </div>
+                                            <p class="text-white text-xs font-mono truncate">order_2026-04-29-002.pdf</p>
+                                        </div>
+                                        <span id="hero-progress-status" class="text-[10px] font-bold whitespace-nowrap ml-2 text-amber-400">処理中</span>
+                                    </div>
+                                    <div class="mt-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.06);">
+                                        <div id="hero-progress-bar" class="progress-bar-dynamic"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== STATS（シンプルな数値帯） ========== -->
+<section class="py-20 lg:py-28 border-y border-zinc-100">
+    <div class="container mx-auto px-6 lg:px-10">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-6">
+            <div class="reveal">
+                <p class="stat-num text-5xl lg:text-7xl grad-text inline-flex items-baseline">
+                    <span data-count="-50" data-suffix="">−50</span><span class="text-2xl lg:text-3xl ml-0.5">%</span>
+                </p>
+                <p class="font-jp text-sm text-zinc-500 mt-3 font-medium">発注書入力時間</p>
+                <p class="font-jp text-xs text-zinc-400 mt-1">1件 8分→4分</p>
+            </div>
+            <div class="reveal" style="transition-delay:80ms;">
+                <p class="stat-num text-5xl lg:text-7xl text-zinc-900 inline-flex items-baseline">
+                    <span data-count="36">36</span><span class="text-2xl lg:text-3xl text-zinc-400 ml-1">h</span>
+                </p>
+                <p class="font-jp text-sm text-zinc-500 mt-3 font-medium">月あたり 削減効果</p>
+                <p class="font-jp text-xs text-zinc-400 mt-1">約4.5営業日分</p>
+            </div>
+            <div class="reveal" style="transition-delay:160ms;">
+                <p class="stat-num text-5xl lg:text-7xl text-zinc-900 inline-flex items-baseline">
+                    <span data-count="-43">−43</span><span class="text-2xl lg:text-3xl text-zinc-400 ml-0.5">%</span>
+                </p>
+                <p class="font-jp text-sm text-zinc-500 mt-3 font-medium">クレーム対応時間</p>
+                <p class="font-jp text-xs text-zinc-400 mt-1">優秀作品賞受賞</p>
+            </div>
+            <div class="reveal" style="transition-delay:240ms;">
+                <p class="stat-num text-5xl lg:text-7xl text-zinc-900 inline-flex items-baseline">
+                    <span data-count="20">20</span><span class="text-2xl lg:text-3xl text-zinc-400 ml-1">年+</span>
+                </p>
+                <p class="font-jp text-sm text-zinc-500 mt-3 font-medium">印刷業界PM歴</p>
+                <p class="font-jp text-xs text-zinc-400 mt-1">年間800件・遵守率100%</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== ABOUT ========== -->
+<section id="about" class="py-28 lg:py-40">
+    <div class="container mx-auto px-6 lg:px-10">
+        <div class="grid lg:grid-cols-12 gap-12 lg:gap-20">
+            <div class="lg:col-span-5 reveal">
+                <span class="eyebrow">— ABOUT</span>
+                <h2 class="font-display font-black mt-6 leading-[1]" style="font-size:clamp(36px,5.2vw,76px);">
+                    印刷業界に<br>
+                    <span class="grad-text">20年超</span>。
+                </h2>
+                <p class="font-jp mt-10 text-xl text-zinc-700 leading-relaxed">
+                    紙の重さも、<br>
+                    現場の機微も、<br>
+                    知っています。
+                </p>
+                <div class="mt-12 flex items-center gap-4">
+                    <img src="images/profile-photo1.png" alt="西島浩史" class="w-16 h-16 rounded-full object-cover ring-4 ring-white shadow-md">
+                    <div>
+                        <p class="font-display font-bold">西島 浩史 <span class="text-zinc-400 font-normal">/ Hiroshift</span></p>
+                        <p class="font-jp text-sm text-zinc-500">印刷PM × AI開発者</p>
+                    </div>
+                </div>
+            </div>
+            <div class="lg:col-span-7 reveal" style="transition-delay:120ms;">
+                <div class="space-y-6 font-jp text-zinc-600 leading-loose text-[17px]">
+                    <p>
+                        印刷会社で営業兼プロジェクトマネージャーとして、現場と顧客の両側に立ってきました。発注書を毎日手入力する手間。過去の見積を紙のファイルから探す疲労。担当者しか分からない業務。──全部、身体で知っています。
+                    </p>
+                    <p>
+                        その経験と、TechCamp卒業後に積み上げたAI・Web開発スキルを掛け合わせて、現場が本当に使えるシステムを自分で設計・実装しています。<span class="font-bold text-zinc-900">発注書AI自動取込システム</span>は社内で稼働中。<span class="font-bold text-zinc-900">クレーム対応AIエージェント</span>は業務効率化アプリコンテストで優秀作品賞を受賞しました。
+                    </p>
+                </div>
+                <div class="mt-12 p-7 lg:p-8 rounded-3xl border border-zinc-100" style="background:linear-gradient(135deg,#FAFAFA 0%,#F4F4F8 100%);">
+                    <p class="font-jp text-lg lg:text-xl font-bold leading-relaxed">
+                        外部のAIベンダーには作れない、<br>
+                        <span class="grad-text">現場の手触り</span>を踏まえたシステムを。<br>
+                        これが、わたしの提供価値です。
+                    </p>
+                </div>
+                <div class="mt-12 pt-8 border-t border-zinc-100">
+                    <p class="text-[11px] tracking-widest font-bold text-zinc-400 mb-4">TOOLBOX</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="chip">Dify</span>
+                        <span class="chip">Gemini API</span>
+                        <span class="chip">Google Apps Script</span>
+                        <span class="chip">Claude Code</span>
+                        <span class="chip">Ruby on Rails</span>
+                        <span class="chip">JavaScript</span>
+                        <span class="chip">Tailwind CSS</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== SERVICES ========== -->
+<section id="services" class="py-24 lg:py-32 relative" style="background:#F9F9FB;">
+    <div class="container mx-auto px-6 lg:px-10">
+        <div class="reveal mb-16 max-w-3xl">
+            <span class="eyebrow">— SERVICES</span>
+            <h2 class="font-display font-black mt-6 leading-[1]" style="font-size:clamp(36px,5.2vw,76px);">
+                できること、<br>
+                <span class="grad-text">伴走できるところ</span>。
+            </h2>
+            <p class="font-jp mt-6 text-zinc-600 text-lg max-w-xl">「業務AI導入支援」を主軸に、現場で実際に使える形まで伴走します。</p>
+        </div>
+
+        <div class="grid grid-cols-12 gap-5 lg:gap-6">
+            <!-- FLAGSHIP -->
+            <div class="col-span-12 lg:col-span-7 reveal">
+                <div class="card p-8 lg:p-12 h-full relative" style="background:linear-gradient(135deg,#0A0A0F 0%,#1F1B47 60%,#3A1F66 100%); color:#fff; border:none;">
+                    <div class="absolute top-7 right-8">
+                        <span class="stat-num text-7xl text-white/10">01</span>
+                    </div>
+                    <span class="chip" style="background:rgba(99,91,255,0.18); border-color:rgba(99,91,255,0.4); color:#C7C2FF;">FLAGSHIP SERVICE</span>
+                    <h3 class="font-display font-black mt-7 leading-[1.05]" style="font-size:clamp(32px,4vw,52px);">
+                        発注書AI<br>自動取込システム
+                    </h3>
+                    <p class="font-jp mt-6 text-white/70 leading-relaxed max-w-md text-[15px]">
+                        手書き・FAX・PDFなど多様な発注書フォーマットに対応。Dify＋Gemini＋Google Sheetsで構築し、入力時間を半減。社内で稼働中の実績を、御社の現場仕様にカスタマイズして導入します。
+                    </p>
+                    <div class="mt-9 flex flex-wrap gap-2">
+                        <span class="chip" style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:#fff;">✓ 多様フォーマット対応</span>
+                        <span class="chip" style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:#fff;">✓ 承認フロー内蔵</span>
+                        <span class="chip" style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:#fff;">✓ 伝票自動生成</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 縦並び3つ -->
+            <div class="col-span-12 lg:col-span-5 grid gap-5 lg:gap-6">
+                <div class="card p-6 lg:p-7 reveal" style="transition-delay:80ms;">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-[11px] tracking-widest text-zinc-400 font-bold">CUSTOM</p>
+                            <h3 class="font-display font-bold text-xl mt-2 font-jp">業務AIプロト・カスタム開発</h3>
+                        </div>
+                        <span class="stat-num text-3xl text-zinc-200">02</span>
+                    </div>
+                    <p class="font-jp text-sm text-zinc-600 mt-4 leading-relaxed">御社固有の課題に合わせて短期間で動くものを構築。現場の反応を見ながら改善するアジャイル型。</p>
+                </div>
+                <div class="card p-6 lg:p-7 reveal" style="transition-delay:160ms;">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-[11px] tracking-widest text-zinc-400 font-bold">WORKSHOP</p>
+                            <h3 class="font-display font-bold text-xl mt-2 font-jp">業務効率化ワークショップ</h3>
+                        </div>
+                        <span class="stat-num text-3xl text-zinc-200">03</span>
+                    </div>
+                    <p class="font-jp text-sm text-zinc-600 mt-4 leading-relaxed">実演・ハンズオン形式で「使えそう」を引き出す。社内でAIを使える人を増やす伴走型。</p>
+                </div>
+                <div class="card p-6 lg:p-7 reveal" style="transition-delay:240ms; background:linear-gradient(135deg,#FFF7ED 0%,#FCE7F3 100%); border:none;">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-[11px] tracking-widest font-bold" style="color:#9F1239;">FREE</p>
+                            <h3 class="font-display font-bold text-xl mt-2 font-jp">無料診断・初期相談</h3>
+                        </div>
+                        <span class="stat-num text-3xl text-zinc-300">04</span>
+                    </div>
+                    <p class="font-jp text-sm text-zinc-700 mt-4 leading-relaxed">AIで解ける課題か、別解か、解決すべきか──現場経験者の視点で率直にお答えします。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== CASES ========== -->
+<section id="portfolio" class="py-24 lg:py-32">
+    <div class="container mx-auto px-6 lg:px-10">
+        <div class="reveal mb-12 max-w-3xl">
+            <span class="eyebrow">— CASES</span>
+            <h2 class="font-display font-black mt-6 leading-[1]" style="font-size:clamp(36px,5.2vw,76px);">
+                実績・<span class="grad-text">開発事例</span>。
+            </h2>
+        </div>
+
+        <!-- フィルター -->
+        <div class="flex flex-wrap gap-2 mb-10 reveal">
+            <button class="filter-btn active" data-filter="all">すべて</button>
+            <button class="filter-btn" data-filter="ai">業務AI</button>
+            <button class="filter-btn" data-filter="saas">SaaS・PWA</button>
+            <button class="filter-btn" data-filter="web">Webサイト</button>
+            <button class="filter-btn" data-filter="creative">クリエイティブ</button>
+        </div>
+
+        <!-- FLAGSHIP -->
+        <a href="#contact" class="portfolio-card card card-link mb-6 grid md:grid-cols-12 overflow-hidden reveal block" data-category="ai">
+            <div class="md:col-span-5 relative overflow-hidden" style="background:linear-gradient(135deg,#635BFF 0%,#FF80B5 100%); min-height:300px;">
+                <div class="absolute inset-0 flex items-center justify-center p-6">
+                    <img src="images/portfolio_thumbnail_hanchusho-ai.png" alt="発注書AI自動取込システム" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl">
+                </div>
+            </div>
+            <div class="md:col-span-7 p-8 lg:p-12 flex flex-col justify-center">
+                <div class="flex items-center gap-3 mb-4 flex-wrap">
+                    <span class="chip chip-grad">FLAGSHIP</span>
+                    <span class="chip chip-live"><span class="chip-dot"></span>社内本格運用中</span>
+                </div>
+                <h3 class="font-display font-black text-3xl lg:text-4xl font-jp leading-tight">発注書AI自動取込システム</h3>
+                <p class="font-jp mt-5 text-zinc-600 leading-relaxed">
+                    印刷会社に届く多様な発注書（手書き・FAX・タテ書き・PDF）を、AIで読み取って台帳・伝票まで自動生成。社内で稼働中で、3月実績551件をベースに月入力時間を約73時間→37時間に圧縮。
+                </p>
+                <div class="mt-6 flex flex-wrap gap-2">
+                    <span class="chip">Dify</span><span class="chip">Gemini 2.5 Pro</span><span class="chip">GAS</span><span class="chip">Sheets / Slides</span>
+                </div>
+                <p class="mt-7 text-sm font-bold text-zinc-900 inline-flex items-center gap-1.5">
+                    導入相談へ
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </p>
+            </div>
+        </a>
+
+        <!-- 通常カード -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+            <!-- クレーム対応AI（受賞） -->
+            <a href="https://udify.app/workflow/wY2Xn88ZCgYMkR0M" target="_blank" rel="noopener" class="portfolio-card card card-link overflow-hidden reveal relative block" data-category="ai">
+                <div class="h-52 flex items-center justify-center p-5 overflow-hidden" style="background:linear-gradient(135deg,#FEF3C7 0%,#FCE7F3 100%);">
+                    <img src="images/portfolio_thumbnail_claim-automation.gif" alt="クレーム対応AI" class="max-w-full max-h-full object-contain">
+                </div>
+                <div class="p-6">
+                    <span class="chip chip-grad text-[10px]">PROTOTYPE</span>
+                    <h3 class="font-display font-bold text-lg font-jp mt-3">クレーム一次対応AI</h3>
+                    <p class="font-jp text-sm text-zinc-500 mt-2">業務時間 −43% 効率化。</p>
+                    <!-- 受賞バッジ -->
+                    <div class="mt-4 p-3 rounded-xl flex items-center gap-3" style="background:linear-gradient(135deg,#FEF3C7,#FFFBEB); border:1px solid rgba(245,158,11,0.3);">
+                        <svg class="w-8 h-8 flex-shrink-0" viewBox="0 0 48 48" fill="none">
+                            <path d="M24 4l5.6 11.4L42 17l-9 8.8L35.2 38 24 32l-11.2 6L15 25.8 6 17l12.4-1.6L24 4z" fill="url(#trophy-grad-2)"/>
+                            <defs>
+                                <linearGradient id="trophy-grad-2" x1="0" y1="0" x2="48" y2="48">
+                                    <stop offset="0%" stop-color="#FBBF24"/>
+                                    <stop offset="100%" stop-color="#D97706"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div>
+                            <p class="text-[10px] font-bold tracking-widest" style="color:#B45309;">優秀作品賞 受賞</p>
+                            <p class="font-jp text-xs font-bold text-zinc-800 mt-0.5">業務効率化アプリコンテスト</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            <a href="http://nakamachi-print.jp/" target="_blank" rel="noopener" class="portfolio-card card card-link overflow-hidden reveal block" data-category="web">
+                <div class="h-52 flex items-center justify-center p-5 overflow-hidden" style="background:linear-gradient(135deg,#EDE9FE,#F5F3FF);">
+                    <img src="images/portfolio_thumbnail_nakamachi-print.png" alt="中町印刷" class="max-w-full max-h-full object-contain">
+                </div>
+                <div class="p-6">
+                    <span class="chip chip-live"><span class="chip-dot"></span>LIVE</span>
+                    <h3 class="font-display font-bold text-lg font-jp mt-3">株式会社中町印刷</h3>
+                    <p class="font-jp text-sm text-zinc-500 mt-2">印刷会社のコーポレートサイト。</p>
+                </div>
+            </a>
+            <a href="https://setsuyaku-income-v2.onrender.com" target="_blank" rel="noopener" class="portfolio-card card card-link overflow-hidden reveal block" data-category="saas">
+                <div class="h-52 flex items-center justify-center p-5 overflow-hidden" style="background:linear-gradient(135deg,#FEF3C7,#FFFBEB);">
+                    <img src="images/portfolio_thumbnail_setsuyaku_v2.png" alt="節約は収入" class="max-w-full max-h-full object-contain">
+                </div>
+                <div class="p-6">
+                    <span class="chip" style="background:rgba(59,130,246,0.08); border-color:rgba(59,130,246,0.2); color:#1E40AF;"><span class="chip-dot"></span>BETA</span>
+                    <h3 class="font-display font-bold text-lg font-jp mt-3">節約は収入 v2</h3>
+                    <p class="font-jp text-sm text-zinc-500 mt-2">節約額を労働時間で可視化するPWA。</p>
+                </div>
+            </a>
+            <!-- FURIMA：休止中・リンクなし -->
+            <div class="portfolio-card card overflow-hidden reveal block opacity-80" data-category="saas">
+                <div class="h-52 flex items-center justify-center p-5 overflow-hidden grayscale" style="background:linear-gradient(135deg,#F3F4F6,#F9FAFB);">
+                    <img src="images/portfolio_thumbnail_furima.png" alt="FURIMA" class="max-w-full max-h-full object-contain">
+                </div>
+                <div class="p-6">
+                    <span class="chip chip-paused"><span class="chip-dot"></span>PAUSED</span>
+                    <h3 class="font-display font-bold text-lg font-jp mt-3">FURIMA</h3>
+                    <p class="font-jp text-sm text-zinc-500 mt-2">AWS+Pay.jpのフリマEC。検証完了のためサーバー休止中。</p>
+                </div>
+            </div>
+            <a href="https://www.youtube.com/@makemehappy818" target="_blank" rel="noopener" class="portfolio-card card card-link overflow-hidden reveal block" data-category="creative">
+                <div class="h-52 flex items-center justify-center p-5 overflow-hidden" style="background:linear-gradient(135deg,#FCE7F3,#FFE4E6);">
+                    <img src="images/portfolio_thumbnail_makemehappy.png" alt="Make me happy" class="max-w-full max-h-full object-contain">
+                </div>
+                <div class="p-6">
+                    <span class="chip chip-live"><span class="chip-dot"></span>LIVE</span>
+                    <h3 class="font-display font-bold text-lg font-jp mt-3">Make me happy</h3>
+                    <p class="font-jp text-sm text-zinc-500 mt-2">3年継続のYouTube Shorts。</p>
+                </div>
+            </a>
+            <a href="https://hiroshift.github.io/principle-generator-/" target="_blank" rel="noopener" class="portfolio-card card card-link overflow-hidden reveal block" data-category="saas">
+                <div class="h-52 flex items-center justify-center p-5 overflow-hidden" style="background:linear-gradient(135deg,#E0E7FF,#EDE9FE);">
+                    <img src="images/portfolio_thumbnail_principle-generator-.png" alt="行動指針ジェネレーター" class="max-w-full max-h-full object-contain">
+                </div>
+                <div class="p-6">
+                    <span class="chip chip-live"><span class="chip-dot"></span>LIVE</span>
+                    <h3 class="font-display font-bold text-lg font-jp mt-3">行動指針ジェネレーター</h3>
+                    <p class="font-jp text-sm text-zinc-500 mt-2">音声機能付きの個人向けアプリ。</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ========== BLOG ========== -->
+<section id="blog" class="py-24 lg:py-32">
+    <div class="container mx-auto px-6 lg:px-10">
+        <div class="reveal mb-12 max-w-3xl">
+            <span class="eyebrow">— BLOG</span>
+            <h2 class="font-display font-black mt-6 leading-[1]" style="font-size:clamp(36px,5.2vw,76px);">
+                技術記事・<span class="grad-text">発信</span>。
+            </h2>
+            <p class="font-jp text-zinc-500 mt-5 text-sm">Zennで業務AIや開発プロセスについて発信中</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-5 lg:gap-6">
+            <a href="https://zenn.dev/hiroshift/articles/26adb04f54e982" target="_blank" rel="noopener" class="card card-link p-7 reveal block">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="chip">ZENN</span>
+                    <span class="text-xs text-zinc-500">2026.04.19</span>
+                </div>
+                <h3 class="font-jp font-bold text-lg leading-snug">ClaudeCodeにNotebookLMを超えさせた</h3>
+                <p class="font-jp text-sm text-zinc-600 mt-3 leading-relaxed">ClaudeCode × Gemini MCPでNotebookLMスタイルのインフォグラフィックを生成。リファレンスを見せて『これを超えろ』と指示するだけだった。</p>
+                <p class="grad-text text-sm font-bold mt-5">記事を読む →</p>
+            </a>
+            <div class="card p-7 reveal" style="transition-delay:100ms;">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="chip chip-grad">COMING SOON</span>
+                </div>
+                <h3 class="font-jp font-bold text-lg leading-snug">発注書AIを社内で稼働させるまで</h3>
+                <p class="font-jp text-sm text-zinc-600 mt-3 leading-relaxed">Dify × Gemini × Google Sheetsで発注書を自動取込。設計判断・現場で起きた問題・改善の流れを公開予定。</p>
+                <p class="text-zinc-400 text-sm mt-5">公開予定</p>
+            </div>
+            <div class="card p-7 reveal" style="transition-delay:200ms;">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="chip chip-grad">COMING SOON</span>
+                </div>
+                <h3 class="font-jp font-bold text-lg leading-snug">中小製造業がAI導入で踏むべき順番</h3>
+                <p class="font-jp text-sm text-zinc-600 mt-3 leading-relaxed">基幹システムを買う前にやるべきこと。現場経験者の視点で、AIで解ける課題と解けない課題を整理します。</p>
+                <p class="text-zinc-400 text-sm mt-5">公開予定</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== CONTACT ========== -->
+<section id="contact" class="py-28 lg:py-40 relative overflow-hidden">
+    <div class="container mx-auto px-6 lg:px-10">
+        <div class="grid lg:grid-cols-12 gap-12 lg:gap-20">
+            <div class="lg:col-span-5 reveal">
+                <span class="eyebrow">— CONTACT</span>
+                <h2 class="font-display font-black mt-6 leading-[1.02]" style="font-size:clamp(40px,6vw,88px);">
+                    お話、<br>
+                    <span class="grad-text">聞かせて</span><br>
+                    ください。
+                </h2>
+                <p class="font-jp mt-10 text-lg text-zinc-700 leading-loose">
+                    「うちの会社に合うかどうか」を確かめる30分。<br>
+                    営業の押し売りはしません。<br>
+                    AIで解けない課題なら、率直にそうお答えします。
+                </p>
+                <div class="mt-10 p-6 rounded-2xl border border-zinc-100 bg-zinc-50">
+                    <p class="text-[11px] tracking-widest font-bold text-zinc-400">RESPONSE TIME</p>
+                    <p class="font-jp font-bold text-lg mt-2">原則、当日〜翌営業日中にご返信</p>
+                </div>
+            </div>
+            <div class="lg:col-span-7 reveal" style="transition-delay:120ms;">
+                <form id="contact-form" class="space-y-7">
+                    <div>
+                        <label for="name" class="field-label block mb-2">お名前 *</label>
+                        <input type="text" name="name" id="name" required class="field-input">
+                    </div>
+                    <div>
+                        <label for="company" class="field-label block mb-2">会社名・屋号</label>
+                        <input type="text" name="company" id="company" class="field-input">
+                    </div>
+                    <div>
+                        <label for="email" class="field-label block mb-2">メールアドレス *</label>
+                        <input type="email" name="email" id="email" required class="field-input">
+                    </div>
+                    <div>
+                        <label for="message" class="field-label block mb-2">ご相談内容 *</label>
+                        <textarea name="message" id="message" rows="5" required placeholder="例：発注書の入力に時間がかかっていて、AIで自動化できないか相談したい。" class="field-input resize-none" style="border:1px solid var(--line-2); border-radius:14px; padding:14px;"></textarea>
+                    </div>
+                    <div class="pt-3">
+                        <button type="submit" id="submit-btn" class="btn-primary w-full md:w-auto justify-center">
+                            送信する
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                    <div id="form-message" class="hidden"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer style="background:#0A0A0F; color:#fff;" class="py-16 lg:py-20">
+    <div class="container mx-auto px-6 lg:px-10">
+        <div class="grid md:grid-cols-12 gap-10 mb-12">
+            <div class="md:col-span-6">
+                <div class="flex items-center gap-1.5 font-display text-2xl font-extrabold">
+                    <span>Hiroshift</span>
+                    <span class="grad-text text-3xl leading-none">≈</span>
+                </div>
+                <p class="font-jp text-sm mt-4 text-white/60 leading-relaxed max-w-md">
+                    印刷現場のための業務AI導入支援。<br>
+                    属人化した業務を、誰でも回せる仕組みに。
+                </p>
+            </div>
+            <div class="md:col-span-3">
+                <p class="text-[11px] tracking-widest font-bold mb-5" style="color:rgba(255,255,255,0.5);">FOLLOW</p>
+                <div class="space-y-3 text-sm">
+                    <a href="https://x.com/ai_nishiyan" target="_blank" rel="noopener" class="block text-white/80 hover:text-white transition">X</a>
+                    <a href="https://zenn.dev/hiroshift" target="_blank" rel="noopener" class="block text-white/80 hover:text-white transition">Zenn</a>
+                </div>
+            </div>
+            <div class="md:col-span-3">
+                <p class="text-[11px] tracking-widest font-bold mb-5" style="color:rgba(255,255,255,0.5);">LINKS</p>
+                <div class="space-y-3 text-sm">
+                    <a href="#contact" class="block text-white/80 hover:text-white transition">お問い合わせ</a>
+                    <a href="#services" class="block text-white/80 hover:text-white transition">サービス一覧</a>
+                </div>
+            </div>
+        </div>
+        <div class="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between gap-3 text-xs text-white/50">
+            <p class="font-jp">運営：Hiroshift（個人事業）　代表：西島 浩史</p>
+            <p>&copy; 2026 Hiroshift. All Rights Reserved.</p>
+        </div>
+    </div>
+</footer>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ===== カウントアップアニメ =====
+    const countUp = (el) => {
+        const target = parseFloat(el.getAttribute('data-count'));
+        const decimals = (el.getAttribute('data-decimals') || '0') | 0;
+        const prefix = el.getAttribute('data-prefix') || '';
+        const suffix = el.getAttribute('data-suffix') || '';
+        const duration = 1600;
+        const startTime = performance.now();
+        const isNeg = target < 0;
+        const absTarget = Math.abs(target);
+
+        const tick = (now) => {
+            const t = Math.min((now - startTime) / duration, 1);
+            const eased = 1 - Math.pow(1 - t, 3);
+            const v = absTarget * eased;
+            el.textContent = prefix + (isNeg ? '−' : '') + v.toFixed(decimals) + suffix;
+            if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    };
+
+    const countObserver = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+            if (e.isIntersecting && !e.target.dataset.counted) {
+                e.target.dataset.counted = '1';
+                countUp(e.target);
+            }
+        });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('[data-count]').forEach(el => countObserver.observe(el));
+
+    // ===== Heroモックのプログレス → 完了 → ループ =====
+    const pBar = document.getElementById('hero-progress-bar');
+    const pStatus = document.getElementById('hero-progress-status');
+    if (pBar && pStatus) {
+        const cycle = () => {
+            // STEP 1: リセット（処理中・0%）
+            pBar.style.transition = 'none';
+            pBar.style.width = '0%';
+            pBar.classList.remove('complete');
+            pStatus.classList.remove('status-pop','text-emerald-400');
+            pStatus.classList.add('text-amber-400');
+            pStatus.textContent = '処理中';
+            // 強制reflow（リセットを確定させる）
+            void pBar.offsetWidth;
+            // STEP 2: 0% → 100% へ
+            pBar.style.transition = 'width 3s cubic-bezier(.4,.0,.2,1)';
+            pBar.style.width = '100%';
+            // STEP 3: 100%到達 → 完了表示
+            setTimeout(() => {
+                pBar.classList.add('complete');
+                pStatus.classList.remove('text-amber-400');
+                pStatus.classList.add('text-emerald-400');
+                pStatus.textContent = '✓ 完了';
+                pStatus.classList.add('status-pop');
+            }, 3050);
+            // STEP 4: 完了表示を1.5秒キープしてループ
+            setTimeout(cycle, 4600);
+        };
+        cycle();
+    }
+
+    // ===== Heroのプロダクトモック・スクロール連動 =====
+    const heroMock = document.querySelector('#hero .product-mock');
+    if (heroMock) {
+        window.addEventListener('scroll', () => {
+            const y = window.scrollY;
+            if (y < 600) {
+                heroMock.style.transform = `translateY(${y * -0.05}px)`;
+            }
+        }, { passive: true });
+    }
+
+
+    const header = document.getElementById('site-header');
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 30);
+    window.addEventListener('scroll', onScroll); onScroll();
+
+    const mb = document.getElementById('mobile-menu-button');
+    const mm = document.getElementById('mobile-menu');
+    mb.addEventListener('click', () => mm.classList.toggle('hidden'));
+    mm.querySelectorAll('a').forEach(l => l.addEventListener('click', () => mm.classList.add('hidden')));
+
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.portfolio-card');
+    filterBtns.forEach(b => b.addEventListener('click', () => {
+        filterBtns.forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        const f = b.getAttribute('data-filter');
+        cards.forEach(c => {
+            const cat = c.getAttribute('data-category');
+            c.classList.toggle('is-hidden', !(f === 'all' || cat === f));
+        });
+    }));
+
+    const form = document.getElementById('contact-form');
+    const btn = document.getElementById('submit-btn');
+    const msg = document.getElementById('form-message');
+    if (form) {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            btn.disabled = true; btn.innerHTML = '送信中...';
+            try {
+                const r = await fetch('contact.php', { method: 'POST', body: new FormData(form) });
+                const j = await r.json();
+                msg.className = 'mt-4 ' + (j.success ? 'text-emerald-600' : 'text-red-600') + ' font-semibold';
+                msg.textContent = j.message;
+                msg.classList.remove('hidden');
+                if (j.success) { form.reset(); setTimeout(() => msg.classList.add('hidden'), 3000); }
+            } catch (err) {
+                msg.className = 'mt-4 text-red-600 font-semibold';
+                msg.textContent = 'エラーが発生しました。';
+                msg.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '送信する <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-left:6px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+            }
+        });
+    }
+});
+</script>
+</body>
+</html>
