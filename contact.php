@@ -32,7 +32,7 @@ $message .= $_POST['message'] . "\n";
 $message .= "\n━━━━━━━━━━━━━━━━━━━━\n";
 $message .= "送信元: hiroshift.com（新サイト・お問い合わせフォーム）\n";
 
-$headers = "From: contact@hiroshift.com\r\n";
+$headers = "From: info@hiroshift.com\r\n";
 $headers .= "Reply-To: " . $_POST['email'] . "\r\n";
 $headers .= "Content-Type: text/plain; charset=utf-8\r\n";
 
